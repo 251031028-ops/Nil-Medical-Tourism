@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Medical Tourism</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#12303f;--line:#c5d5de;--acc:#0c6d8c;--due:#b3261e;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Hind Siliguri",system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:16px}h1{margin:0 0 8px}h2{font-size:18px;margin:0 0 10px}
+nav{display:flex;flex-wrap:wrap;gap:6px}[aria-current=page]{background:var(--acc);color:#fff}
+section{border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px;overflow-x:auto}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}label{display:block}
+input,select,button{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+input[type=checkbox]{width:auto}button{width:auto;cursor:pointer;color:var(--acc);border-color:var(--acc)}.p{background:var(--acc);color:#fff;font-weight:700}
+.row{display:grid;grid-template-columns:1fr 70px 110px 44px;gap:6px;margin-bottom:6px}.add{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.add>input{width:auto;flex:1}
+table{width:100%;border-collapse:collapse;margin:10px 0}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}#memo td+td,#memo th+th{text-align:right}
+.tot{text-align:right}.tot b{font-size:19px}#list div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:7px 0}#list span{flex:1;min-width:200px}
+.due{color:var(--due);font-weight:700}[hidden]{display:none!important}
+@media print{body{background:#fff}main{padding:0}h1,nav,#status,section:not(#memo){display:none!important}[data-tab=memo]{display:block!important}#memo{border:0}}
+</style></head><body><div id="login" style="max-width:340px;margin:60px auto;padding:16px"><h2 id="lt">Login</h2>
+<p><select id="role" aria-label="Role"><option value="admin">Admin</option><option value="staff">Staff</option></select></p>
+<p><input id="pw" type="password" placeholder="Password" aria-label="Password"></p><p><input id="pw2" type="password" placeholder="Password abar likhun" aria-label="Confirm password" hidden></p>
+<button class="p" id="go" type="button">Login</button><p id="lmsg" class="due" role="alert"></p></div><main hidden>
+<h1 id="title">My Medical Tourism</h1><nav id="nav"></nav><div id="status" role="status">Loading saved data…</div>
+<div data-tab="memo"><section><h2>Customer details</h2><div class="add"><select id="pick" aria-label="Saved customer"></select></div><div class="g"><input id="biz" type="hidden">
+<label>Memo no<input id="no" readonly></label><label>Date<input id="date" type="date"></label>
+<label>Patient ID<input id="pid"></label><label>Customer name<input id="name"></label>
+<label>Phone number<input id="phone" type="tel"></label><label>Passport no<input id="passport"></label><label>Address<input id="address"></label>
+<label>Hospital name<select id="hospital"></select></label></div>
+<div class="add"><input id="newH" placeholder="Notun hospital er nam"><button id="addH">Add hospital</button></div></section>
+<section><h2>Services</h2><datalist id="svc"></datalist>
+<div class="row"><small>Service</small><small>Qty</small><small>Rate</small></div><div id="rows"></div><button id="addS">Add service</button></section>
+<section hidden><label><input type="checkbox" id="visa"> <b>Tourist visa option</b></label>
+<div class="g" id="vbox" hidden><label>Country<input id="vcountry" value="India"></label><label>Passport holder / applicants<input id="vcount" type="number" min="1" value="1"></label>
+<label>Visa fee (total)<input id="vfee" type="number" min="0"></label><label>Status<select id="vstatus"><option>Processing<option>Submitted<option>Approved<option>Rejected</select></label></div></section>
+<section><h2>Payment</h2><div class="g"><label>Currency<select id="cur"><option>BDT<option>INR<option>USD</select></label>
+<label>Discount<input id="disc" type="number" min="0"></label><label>Paid<input id="paid" type="number" min="0"></label></div>
+<p><button class="p" id="save">Save memo</button> <button id="new">New memo</button> <button id="pdf" type="button">Download memo (PDF)</button></p></section>
+<section class="paper" id="memo"></section>
+</div><div data-tab="saved" hidden><section><h2>Saved memos</h2><div class="add"><input id="q" placeholder="Name, phone, patient ID diye khujun"><label style="white-space:nowrap"><input type="checkbox" id="onlyDue"> Due only</label></div><p id="sum"></p><div id="list"></div></section></div>
+<div data-tab="cust" hidden><section><h2>Add customer</h2><div class="g"><input id="cpid" placeholder="Patient ID (auto if empty)"><input id="cname" placeholder="Name"><input id="cphone" placeholder="Phone"><input id="cpassport" placeholder="Passport no."><input id="caddress" placeholder="Address"><input id="chospital" placeholder="Hospital name"><button id="addC">Add</button></div></section>
+<section><input id="cq" placeholder="Search name, phone or passport"><table id="ctab"></table></section></div>
+<div data-tab="serv" hidden><section><h2>Add service</h2><div class="add"><input id="sname" placeholder="Service name"><input id="sprice" type="number" placeholder="Price (BDT)"><button id="addV">Add</button></div></section><section><table id="stab"></table></section></div>
+<div data-tab="set" hidden><section><h2>Business details</h2><div class="add"><input id="bname" aria-label="Business name"><input id="binfo" placeholder="Address and phone"><button id="saveB">Save</button></div></section>
+<section><h2>Passwords</h2><div class="add"><select id="who" aria-label="Kar password"><option value="staff">Staff</option><option value="admin">Admin</option></select><input id="np" type="password" placeholder="Notun password (kom pokkhe 6 okkhor)"><button id="setP" type="button">Set password</button></div></section>
+<section><h2>Backup</h2><div class="add"><button id="backup">Download backup</button><label>Restore: <input id="restore" type="file" accept=".json"></label></div></section></div>
+</main><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script>
+const $=i=>document.getElementById(i),F=['passport','biz','no','date','pid','name','phone','address','hospital','vcountry','vcount','vfee','vstatus','cur','disc','paid'];
+const DEF=['Doctor appointment','Medical visa processing','Air ticket','Hotel booking','Airport pickup','Interpreter service','Medicine'];
+let bills=[],custs=[],cfg={hosp:[],services:DEF.map(n=>({n,p:0})),biz:'My Medical Tourism',info:''},col=null,ccol=null,kcol=null,dl=null,ready=false,cur=null;
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const items=()=>[...$('rows').children].map(r=>{const [a,b,c]=r.querySelectorAll('input');return{s:a.value,q:+b.value||0,r:+c.value||0}}).filter(i=>i.s||i.r);
+function calc(m){const sub=m.items.reduce((t,i)=>t+i.q*i.r,0)+(m.visa?+m.vfee||0:0),total=Math.max(sub-(+m.disc||0),0);return{sub,total,due:total-(+m.paid||0)}}
+const read=()=>{const m={items:items(),visa:$('visa').checked};F.forEach(k=>m[k]=$(k).value);return m};
+const money=(c,n)=>c+' '+n.toLocaleString('en-IN');
+function preview(){const m=read(),t=calc(m),p=$('memo');$('vbox').hidden=!m.visa;p.textContent='';
+p.append(el('h2',m.biz||cfg.biz),el('div',cfg.info),el('div',`Memo: ${m.no}  |  Date: ${m.date}`),el('div',`Patient ID: ${m.pid}`),el('div',`Name: ${m.name}  |  Phone: ${m.phone}`),el('div','Passport: '+(m.passport||'')),el('div','Address: '+m.address),el('div','Hospital: '+m.hospital));
+const tb=el('table'),add=(a,t='td')=>{const r=el('tr');a.forEach(x=>r.append(el(t,x)));tb.append(r)};add(['Service','Qty','Rate','Amount'],'th');
+m.items.forEach(i=>add([i.s,i.q,i.r,i.q*i.r]));if(m.visa)add([`Tourist visa, ${m.vcountry} (${m.vstatus})`,m.vcount,'',+m.vfee||0]);
+const s=el('div',null,'tot');s.append(el('div','Subtotal: '+money(m.cur,t.sub)),el('div','Discount: '+money(m.cur,+m.disc||0)),el('b','Total: '+money(m.cur,t.total)),el('div','Paid: '+money(m.cur,+m.paid||0)),el('b',(t.due<0?'Ferot: ':'Due: ')+money(m.cur,Math.abs(t.due))));p.append(tb,s)}
+function row(i={s:'',q:1,r:''}){const d=el('div',null,'row');[['text',i.s,'Service'],['number',i.q,'Qty'],['number',i.r,'Rate']].forEach(([ty,v,l])=>{const n=el('input');n.type=ty;n.value=v;n.setAttribute('aria-label',l);if(ty=='text')n.setAttribute('list','svc');d.append(n)});const x=el('button','✕');x.setAttribute('aria-label','Remove service');x.onclick=()=>{d.remove();preview()};d.append(x);const [sn,,sr]=d.querySelectorAll('input');sn.onchange=()=>{const f=cfg.services.find(v=>v.n===sn.value);if(f){sr.value=f.p;preview()}};$('rows').append(d)}
+function hospitals(sel=$('hospital').value){const h=$('hospital');h.textContent='';['',...new Set([...cfg.hosp,sel].filter(Boolean))].forEach(n=>{const o=el('option',n||'Select hospital');o.value=n;h.append(o)});h.value=sel}
+function load(m){const d=new Date(),today=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),tag=Date.now().toString(36).slice(-6).toUpperCase();
+cur=m?m.no:null;const v=m||{biz:cfg.biz,no:'M-'+tag,pid:'PT-'+tag,date:today,vcountry:'India',vcount:1,vstatus:'Processing',cur:'BDT',items:[]};
+hospitals(v.hospital||'');F.forEach(k=>$(k).value=v[k]??'');$('visa').checked=!!v.visa;$('rows').textContent='';(v.items.length?v.items:[undefined]).forEach(row);preview()}
+function list(){const q=$('q').value.toLowerCase(),L=$('list');L.textContent='';const due={};
+bills.forEach(m=>{const d=calc(m).due;if(d>0)due[m.cur]=(due[m.cur]||0)+d});
+$('sum').textContent='Total due: '+(Object.entries(due).map(([c,n])=>money(c,n)).join(', ')||'0');
+const shown=bills.filter(m=>(m.name+m.phone+m.pid+m.no).toLowerCase().includes(q)&&(!$('onlyDue').checked||calc(m).due>0)).sort((a,b)=>b.date.localeCompare(a.date));
+shown.forEach(m=>{const d=el('div'),t=calc(m),b=el('button','Open');b.onclick=()=>{load(m);show('memo');scrollTo(0,0)};d.append(el('span',`${m.name} · ${m.pid} · ${m.phone} · ${m.date}`),el('span',t.due>0?'Due '+money(m.cur,t.due):'Paid',t.due>0?'due':''),b);L.append(d)});
+if(!shown.length)L.append(el('p','Kono memo nei.'))}
+const say=t=>$('status').textContent=t;
+const okTab=()=>{if(!ready)say('Data load hocche, ektu opekkha korun.');return ready};
+const keep=()=>{try{localStorage.mtb=JSON.stringify({bills,custs,cfg})}catch(e){setTimeout(()=>say('Ei browser e data save hocche na. GitHub Pages link theke kholun.'))}};
+const id=v=>String(v).replace(/\//g,'-');
+async function putC(c){if(ccol)await ccol.doc(id(c.pid)).set(c);custs=custs.filter(x=>x.pid!==c.pid).concat(c);if(!ccol)keep()}
+async function putCfg(next){const n={...cfg,...next};if(kcol)await kcol.doc('main').set(n);cfg=n;if(!kcol)keep();render()}
+const cust=m=>({pid:m.pid,name:m.name,phone:m.phone,passport:m.passport||'',address:m.address||'',hospital:m.hospital||''});
+function table(t,head,rows){t.textContent='';[head,...rows].forEach((r,i)=>{const tr=el('tr');r.forEach(x=>{const c=el(i?'td':'th');c.append(x??'');tr.append(c)});t.append(tr)})}
+function custList(){const q=$('cq').value.toLowerCase();table($('ctab'),['Patient ID','Name','Phone','Passport','Address','Hospital'],custs.filter(c=>(c.name+c.phone+c.passport).toLowerCase().includes(q)).map(c=>[c.pid,c.name,c.phone,c.passport,c.address,c.hospital]))}
+function render(){$('title').textContent=cfg.biz;$('bname').value=cfg.biz;$('binfo').value=cfg.info;if(!cur)$('biz').value=cfg.biz;
+$('svc').textContent='';cfg.services.forEach(v=>{const o=el('option');o.value=v.n;$('svc').append(o)});
+table($('stab'),['Service','Price',''],cfg.services.map((v,i)=>{const n=el('input');n.type='number';n.value=v.p;n.setAttribute('aria-label','Price of '+v.n);n.onchange=()=>okTab()&&run(()=>putCfg({services:cfg.services.map((x,j)=>j===i?{...x,p:+n.value||0}:x)}));
+const b=el('button','Delete');b.onclick=()=>{if(b.textContent==='Delete'){b.textContent='Sure?';return}okTab()&&run(()=>putCfg({services:cfg.services.filter((x,j)=>j!==i)}))};return[v.n,n,b]}));
+const k=$('pick');k.textContent='';[{pid:'',name:'Saved customer theke nin'},...custs].forEach(c=>{const o=el('option',c.pid?c.name+' ('+c.phone+')':c.name);o.value=c.pid;k.append(o)});
+hospitals();custList();list();preview()}
+async function run(f){try{await f();say('Saved.')}catch(e){say('Save hoyni. Abar chesta korun.')}}
+function done(note){bills.forEach(m=>{if(m.pid&&!custs.some(c=>c.pid===m.pid))custs.push(cust(m))});ready=true;say(note);const b=cur;render();if(!b)$('biz').value=cfg.biz;preview()}
+const local=()=>{try{const s=JSON.parse(localStorage.mtb||'{}');bills=s.bills||[];custs=s.custs||[];cfg={...cfg,hosp:s.hosp||[],...s.cfg}}catch(e){}done('Data shudhu ei browser e save hobe.')};
+$('save').onclick=async()=>{const m=read();if(!ready)return say('Data load hocche, ektu opekkha korun.');if(!m.name||!m.phone)return say('Customer name ar phone number din.');
+try{if(col)await col.doc(m.no).set(m);bills=bills.filter(b=>b.no!==m.no).concat(m);if(!col)keep();cur=m.no;await putC(cust(m));render();say('Saved: '+m.no);alertBtn()}catch(e){say('Save hoyni. Abar Save chapun.')}};
+function alertBtn(){const b=$('save');b.textContent='Saved ✓';setTimeout(()=>b.textContent='Save memo',2000)}
+$('addH').onclick=()=>{const n=$('newH').value.trim();if(n&&okTab())run(async()=>{await putCfg({hosp:[...new Set([...cfg.hosp,n])]});hospitals(n);$('newH').value='';preview()})};
+$('addC').onclick=()=>{const c={};['pid','name','phone','passport','address','hospital'].forEach(k=>c[k]=$('c'+k).value.trim());if(!c.name||!c.phone)return say('Name ar phone din.');c.pid=c.pid||'PT-'+Date.now().toString(36).slice(-6).toUpperCase();
+if(okTab())run(async()=>{await putC(c);if(c.hospital)await putCfg({hosp:[...new Set([...cfg.hosp,c.hospital])]});['pid','name','phone','passport','address','hospital'].forEach(k=>$('c'+k).value='');render()})};
+$('pick').onchange=()=>{const c=custs.find(x=>x.pid===$('pick').value);if(!c)return;['pid','name','phone','passport','address'].forEach(k=>$(k).value=c[k]||'');hospitals(c.hospital);preview()};
+$('addV').onclick=()=>{const n=$('sname').value.trim();if(n&&okTab())run(async()=>{await putCfg({services:[...cfg.services.filter(v=>v.n!==n),{n,p:+$('sprice').value||0}]});$('sname').value=$('sprice').value=''})};
+$('saveB').onclick=()=>okTab()&&run(async()=>{await putCfg({biz:$('bname').value.trim()||cfg.biz,info:$('binfo').value});if(!cur){$('biz').value=cfg.biz;preview()}});
+$('pdf').onclick=async()=>{if(!dl)return say('Ekhane download kora jacche na.');say('PDF toiri hocche…');try{preview();const c=await html2canvas($('memo'),{scale:2,backgroundColor:'#ffffff'});const doc=new jspdf.jsPDF({unit:'mm',format:'a4'}),h=c.height*190/c.width,img=c.toDataURL('image/jpeg',0.92);for(let y=0;y<h;y+=277){if(y)doc.addPage();doc.addImage(img,'JPEG',10,10-y,190,h);doc.setFillColor(255,255,255);doc.rect(0,0,210,10,'F');doc.rect(0,287,210,10,'F')}await dl.save({filename:'memo-'+$('no').value+'.pdf',data:doc.output('blob')});say('PDF download hoyeche.')}catch(e){say('PDF download hoyni. Abar chesta korun.')}};
+$('backup').onclick=async()=>{if(!okTab())return;if(!dl)return say('Ekhane download kora jacche na.');try{await dl.save({filename:'medical-backup.json',data:JSON.stringify({bills,custs,cfg})})}catch(e){say('Download hoyni.')}};
+$('restore').onchange=async()=>{const f=$('restore').files[0];if(!f||!okTab())return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.bills)||!Array.isArray(d.custs))throw 0;
+for(const m of d.bills){if(col)await col.doc(id(m.no)).set(m);bills=bills.filter(b=>b.no!==m.no).concat(m)}for(const c of d.custs)await putC(c);await putCfg(d.cfg||{});if(!col)keep();say('Restore hoyeche.')}catch(e){say('Ei file restore kora gelo na.')}$('restore').value=''};
+[['memo','New memo'],['cust','Customers'],['serv','Services'],['saved','Saved memos'],['set','Settings']].forEach(([k,t])=>{const b=el('button',t);b.id='t-'+k;b.onclick=()=>show(k);b.type='button';$('nav').append(b)});
+function show(k){document.querySelectorAll('[data-tab]').forEach(d=>d.hidden=d.dataset.tab!==k);[...$('nav').children].forEach(b=>b.id==='t-'+k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+$('addS').onclick=()=>row();$('new').onclick=()=>load();show('memo');
+document.addEventListener('input',e=>{const i=e.target.id;i==='q'||i==='onlyDue'?list():i==='cq'?custList():e.target.closest('[data-tab=memo]')&&preview()});
+load();render();
+dl={save:async({filename,data})=>{const l=document.createElement('a');l.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));l.download=filename;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),10000)}};
+local();
+$('newH').addEventListener('keydown',e=>{if(e.key==='Enter')$('addH').click()});
+let auth={};try{auth=JSON.parse(localStorage.mtbAuth||'{}')}catch(e){}
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const hash=async(p,salt)=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+p)));
+async function setPw(r,p){const salt=hex(crypto.getRandomValues(new Uint8Array(16)));auth[r]={salt,h:await hash(p,salt)};try{localStorage.mtbAuth=JSON.stringify(auth)}catch(e){}}
+const first=()=>!auth.admin;
+function loginView(){$('lt').textContent=first()?'Admin password toiri korun':'Login';$('role').hidden=first();$('pw2').hidden=!first();$('go').textContent=first()?'Save password':'Login';$('pw').value=$('pw2').value=$('lmsg').textContent=''}
+function enter(role){document.querySelector('main').hidden=false;$('login').hidden=true;['serv','set'].forEach(k=>$('t-'+k).hidden=role!=='admin');show('memo')}
+$('go').onclick=async()=>{const p=$('pw').value,no=t=>$('lmsg').textContent=t;
+if(first()){if(p.length<6)return no('Kom pokkhe 6 okkhor din.');if(p!==$('pw2').value)return no('Duita password mile nai.');await setPw('admin',p);return enter('admin')}
+const r=$('role').value,a=auth[r];if(!a)return no('Staff password nai. Admin ke Settings theke set korte bolun.');if(await hash(p,a.salt)!==a.h)return no('Password vul.');enter(r)};
+$('login').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('setP').onclick=async()=>{const p=$('np').value;if(p.length<6)return say('Kom pokkhe 6 okkhor din.');await setPw($('who').value,p);$('np').value='';say('Password set hoyeche.')};
+const out=el('button','Logout');out.type='button';out.onclick=()=>location.reload();$('nav').append(out);
+loginView();
+</script></body></html>
